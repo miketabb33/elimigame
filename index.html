@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAME NIGHT SELECTOR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-cyan: #00fff7;
+            --neon-magenta: #ff00ff;
+            --neon-yellow: #ffff00;
+            --neon-orange: #ff6b00;
+            --dark-bg: #0a0a12;
+            --cabinet-purple: #1a0a2e;
+            --cabinet-border: #2d1b4e;
+            --slot-bg: #000;
+            --win-green: #00ff88;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: var(--dark-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* CRT Scanline effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Ambient glow */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(ellipse at center,
+                rgba(138, 43, 226, 0.1) 0%,
+                transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .arcade-cabinet {
+            background: linear-gradient(180deg, var(--cabinet-purple) 0%, #0d0515 100%);
+            border: 4px solid var(--cabinet-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow:
+                0 0 60px rgba(138, 43, 226, 0.3),
+                inset 0 0 60px rgba(0, 0, 0, 0.5),
+                0 20px 60px rgba(0, 0, 0, 0.8);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .title-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: clamp(16px, 4vw, 28px);
+            color: var(--neon-cyan);
+            text-shadow:
+                0 0 10px var(--neon-cyan),
+                0 0 20px var(--neon-cyan),
+                0 0 40px var(--neon-cyan),
+                0 0 80px var(--neon-cyan);
+            letter-spacing: 4px;
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            92% { opacity: 1; }
+            93% { opacity: 0.8; }
+            94% { opacity: 1; }
+            96% { opacity: 0.9; }
+            97% { opacity: 1; }
+        }
+
+        .subtitle {
+            font-size: 10px;
+            color: var(--neon-magenta);
+            margin-top: 10px;
+            text-shadow: 0 0 10px var(--neon-magenta);
+            letter-spacing: 2px;
+        }
+
+        .game-counter {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .counter-display {
+            background: #000;
+            border: 3px solid var(--neon-orange);
+            padding: 10px 20px;
+            box-shadow:
+                0 0 15px rgba(255, 107, 0, 0.5),
+                inset 0 0 20px rgba(255, 107, 0, 0.1);
+        }
+
+        .counter-label {
+            font-size: 8px;
+            color: var(--neon-orange);
+            margin-bottom: 5px;
+        }
+
+        .counter-value {
+            font-size: 18px;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 10px var(--neon-yellow);
+        }
+
+        .slot-machine {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .wheel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .wheel-label {
+            font-size: 10px;
+            color: var(--neon-cyan);
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px var(--neon-cyan);
+        }
+
+        .wheel {
+            width: 220px;
+            height: 120px;
+            background: var(--slot-bg);
+            border: 4px solid #333;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow:
+                inset 0 0 30px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .wheel::before,
+        .wheel::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 30px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .wheel::before {
+            top: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+        }
+
+        .wheel::after {
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+        }
+
+        .wheel-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s linear;
+        }
+
+        .wheel-item {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 5px var(--neon-yellow);
+            white-space: nowrap;
+            padding: 0 10px;
+        }
+
+        .wheel-highlight {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 44px;
+            transform: translateY(-50%);
+            border-top: 2px solid var(--neon-magenta);
+            border-bottom: 2px solid var(--neon-magenta);
+            box-shadow:
+                0 0 10px var(--neon-magenta),
+                inset 0 0 20px rgba(255, 0, 255, 0.1);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .result-display {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .result-display.visible {
+            display: flex;
+        }
+
+        .result-title {
+            text-align: center;
+            font-size: 12px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+            margin-bottom: 10px;
+        }
+
+        .result-cards {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .result-card {
+            background: linear-gradient(180deg, #1a1a2e 0%, #0a0a15 100%);
+            border: 3px solid #333;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            min-width: 200px;
+            transition: all 0.3s ease;
+        }
+
+        .result-card.eliminated {
+            opacity: 0.3;
+            transform: scale(0.95);
+            border-color: #222;
+        }
+
+        .result-card.winner {
+            border-color: var(--win-green);
+            box-shadow:
+                0 0 30px rgba(0, 255, 136, 0.5),
+                inset 0 0 20px rgba(0, 255, 136, 0.1);
+            animation: winPulse 1s infinite;
+        }
+
+        @keyframes winPulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(0, 255, 136, 0.5), inset 0 0 20px rgba(0, 255, 136, 0.1); }
+            50% { box-shadow: 0 0 50px rgba(0, 255, 136, 0.8), inset 0 0 30px rgba(0, 255, 136, 0.2); }
+        }
+
+        .result-card-title {
+            font-size: 10px;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 5px var(--neon-yellow);
+            margin-bottom: 15px;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-card.winner .result-card-title {
+            color: var(--win-green);
+            text-shadow: 0 0 10px var(--win-green);
+        }
+
+        .eliminate-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 8px;
+            padding: 10px 15px;
+            background: linear-gradient(180deg, #ff4444 0%, #aa0000 100%);
+            border: 2px solid #ff6666;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .eliminate-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .eliminate-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .winner-label {
+            font-size: 10px;
+            color: var(--win-green);
+            text-shadow: 0 0 10px var(--win-green);
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .spin-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 20px;
+            padding: 20px 60px;
+            background: linear-gradient(180deg, #ff0066 0%, #aa0044 50%, #880033 100%);
+            border: 4px solid #ff3388;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            text-shadow: 2px 2px 0 #000;
+            box-shadow:
+                0 6px 0 #550022,
+                0 8px 20px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(255, 0, 102, 0.3);
+            transition: all 0.1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .spin-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .spin-btn:hover::before {
+            left: 100%;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow:
+                0 8px 0 #550022,
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                0 0 60px rgba(255, 0, 102, 0.5);
+        }
+
+        .spin-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow:
+                0 2px 0 #550022,
+                0 4px 10px rgba(0, 0, 0, 0.5),
+                0 0 30px rgba(255, 0, 102, 0.3);
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .spin-btn.spinning {
+            animation: shake 0.1s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+
+        .secondary-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .play-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 16px;
+            padding: 20px 40px;
+            background: linear-gradient(180deg, #00cc66 0%, #008844 50%, #006633 100%);
+            border: 4px solid #00ff88;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            text-shadow: 2px 2px 0 #000;
+            box-shadow:
+                0 6px 0 #004422,
+                0 8px 20px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(0, 255, 136, 0.4);
+            transition: all 0.1s ease;
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .play-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .play-btn:hover::before {
+            left: 100%;
+        }
+
+        .play-btn.visible {
+            display: block;
+        }
+
+        .play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 8px 0 #004422,
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                0 0 60px rgba(0, 255, 136, 0.6);
+        }
+
+        .play-btn:active {
+            transform: translateY(4px);
+            box-shadow:
+                0 2px 0 #004422,
+                0 4px 10px rgba(0, 0, 0, 0.5),
+                0 0 30px rgba(0, 255, 136, 0.4);
+        }
+
+        /* Subtle reset link - hidden in played section */
+        .reset-link {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 6px;
+            color: #333;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.2s ease;
+        }
+
+        .reset-link:hover {
+            color: #666;
+        }
+
+        /* Prominent reset button - shown when no games left */
+        .reset-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            padding: 15px 30px;
+            background: linear-gradient(180deg, #ff0066 0%, #aa0044 50%, #880033 100%);
+            border: 3px solid #ff3388;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            text-shadow: 1px 1px 0 #000;
+            box-shadow:
+                0 4px 0 #550022,
+                0 0 20px rgba(255, 0, 102, 0.4);
+            transition: all 0.1s ease;
+            display: none;
+            margin-top: 20px;
+        }
+
+        .reset-btn.visible {
+            display: block;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 6px 0 #550022,
+                0 0 40px rgba(255, 0, 102, 0.6);
+        }
+
+        .reset-btn:active {
+            transform: translateY(2px);
+            box-shadow:
+                0 2px 0 #550022,
+                0 0 20px rgba(255, 0, 102, 0.3);
+        }
+
+        .message {
+            text-align: center;
+            padding: 30px;
+            font-size: 12px;
+            color: var(--neon-magenta);
+            text-shadow: 0 0 10px var(--neon-magenta);
+            display: none;
+        }
+
+        .message.visible {
+            display: block;
+        }
+
+        .played-section {
+            margin-top: 30px;
+            border-top: 2px solid #333;
+            padding-top: 20px;
+        }
+
+        .played-title {
+            font-size: 10px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .played-games {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .played-game {
+            font-size: 8px;
+            color: #444;
+            background: #111;
+            padding: 8px 12px;
+            border: 1px solid #333;
+            border-radius: 4px;
+        }
+
+        .no-played {
+            font-size: 8px;
+            color: #444;
+            text-align: center;
+        }
+
+        /* Decorative corner lights */
+        .corner-light {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--neon-yellow);
+            box-shadow: 0 0 10px var(--neon-yellow);
+            animation: cornerBlink 1s infinite;
+        }
+
+        .arcade-cabinet {
+            position: relative;
+        }
+
+        .corner-light.tl { top: 10px; left: 10px; }
+        .corner-light.tr { top: 10px; right: 10px; animation-delay: 0.25s; }
+        .corner-light.bl { bottom: 10px; left: 10px; animation-delay: 0.5s; }
+        .corner-light.br { bottom: 10px; right: 10px; animation-delay: 0.75s; }
+
+        @keyframes cornerBlink {
+            0%, 100% { opacity: 1; background: var(--neon-yellow); box-shadow: 0 0 10px var(--neon-yellow); }
+            50% { opacity: 0.6; background: var(--neon-orange); box-shadow: 0 0 5px var(--neon-orange); }
+        }
+
+        /* Coin Flip Section */
+        .coin-flip-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .coin-flip-section.visible {
+            display: flex;
+        }
+
+        .coin-title {
+            font-size: 18px;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 20px var(--neon-yellow);
+            animation: flicker 2s infinite;
+        }
+
+        .coin-subtitle {
+            font-size: 10px;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .coin-games {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .coin-game {
+            background: linear-gradient(180deg, #1a1a2e 0%, #0a0a15 100%);
+            border: 3px solid var(--neon-magenta);
+            border-radius: 10px;
+            padding: 15px 20px;
+            font-size: 10px;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 5px var(--neon-yellow);
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.3);
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .coin-game.winner {
+            border-color: var(--win-green);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+            animation: winPulse 1s infinite;
+        }
+
+        .coin-game.loser {
+            opacity: 0.3;
+            border-color: #333;
+            box-shadow: none;
+        }
+
+        .coin-vs {
+            font-size: 14px;
+            color: var(--neon-orange);
+            text-shadow: 0 0 10px var(--neon-orange);
+        }
+
+        .coin-container {
+            perspective: 400px;
+            width: 120px;
+            height: 120px;
+        }
+
+        .coin {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.1s linear;
+        }
+
+        .coin.flipping {
+            animation: coinFlip 0.2s linear infinite;
+        }
+
+        @keyframes coinFlip {
+            0% { transform: rotateX(0deg); }
+            100% { transform: rotateX(360deg); }
+        }
+
+        .coin.heads {
+            transform: rotateX(0deg);
+        }
+
+        .coin.tails {
+            transform: rotateX(180deg);
+        }
+
+        .coin-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            backface-visibility: hidden;
+            border: 6px solid;
+        }
+
+        .coin-heads {
+            background: linear-gradient(145deg, #ffd700, #b8860b);
+            color: #8b4513;
+            text-shadow: 1px 1px 0 #ffd700;
+            border-color: #ffd700;
+            box-shadow:
+                0 0 30px rgba(255, 215, 0, 0.5),
+                inset 0 0 30px rgba(255, 255, 255, 0.2);
+        }
+
+        .coin-tails {
+            background: linear-gradient(145deg, #c0c0c0, #808080);
+            color: #404040;
+            text-shadow: 1px 1px 0 #c0c0c0;
+            border-color: #c0c0c0;
+            box-shadow:
+                0 0 30px rgba(192, 192, 192, 0.5),
+                inset 0 0 30px rgba(255, 255, 255, 0.2);
+            transform: rotateX(180deg);
+        }
+
+        .flip-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 16px;
+            padding: 15px 50px;
+            background: linear-gradient(180deg, #ffd700 0%, #b8860b 50%, #8b4513 100%);
+            border: 4px solid #ffd700;
+            border-radius: 10px;
+            color: #4a2800;
+            cursor: pointer;
+            text-shadow: 1px 1px 0 #ffd700;
+            box-shadow:
+                0 6px 0 #5c3d00,
+                0 0 30px rgba(255, 215, 0, 0.4);
+            transition: all 0.1s ease;
+        }
+
+        .flip-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow:
+                0 8px 0 #5c3d00,
+                0 0 50px rgba(255, 215, 0, 0.6);
+        }
+
+        .flip-btn:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow:
+                0 2px 0 #5c3d00,
+                0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .flip-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .coin-result {
+            font-size: 12px;
+            color: var(--win-green);
+            text-shadow: 0 0 15px var(--win-green);
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .coin-play-btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            padding: 15px 25px;
+            background: linear-gradient(180deg, #00cc66 0%, #008844 50%, #006633 100%);
+            border: 3px solid #00ff88;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            text-shadow: 1px 1px 0 #000;
+            box-shadow:
+                0 4px 0 #004422,
+                0 0 20px rgba(0, 255, 136, 0.3);
+            transition: all 0.1s ease;
+            margin-top: 10px;
+        }
+
+        .coin-play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 6px 0 #004422,
+                0 0 40px rgba(0, 255, 136, 0.5);
+        }
+
+        /* Last Game Section */
+        .last-game-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .last-game-section.visible {
+            display: flex;
+        }
+
+        .last-game-card {
+            background: linear-gradient(180deg, #1a1a2e 0%, #0a0a15 100%);
+            border: 3px solid var(--win-green);
+            border-radius: 10px;
+            padding: 25px 40px;
+            font-size: 14px;
+            color: var(--win-green);
+            text-shadow: 0 0 10px var(--win-green);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+            animation: winPulse 1s infinite;
+        }
+
+        @media (max-width: 700px) {
+            .arcade-cabinet {
+                padding: 20px 15px;
+            }
+
+            .wheel {
+                width: 180px;
+            }
+
+            .spin-btn {
+                font-size: 16px;
+                padding: 15px 40px;
+            }
+
+            .result-card {
+                min-width: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="arcade-cabinet">
+        <div class="corner-light tl"></div>
+        <div class="corner-light tr"></div>
+        <div class="corner-light bl"></div>
+        <div class="corner-light br"></div>
+
+        <div class="title-section">
+            <h1 class="title">GAME NIGHT</h1>
+            <p class="subtitle">SPIN TO DECIDE YOUR FATE</p>
+        </div>
+
+        <div class="game-counter">
+            <div class="counter-display">
+                <div class="counter-label">REMAINING</div>
+                <div class="counter-value" id="remainingCount">8</div>
+            </div>
+            <div class="counter-display">
+                <div class="counter-label">TOTAL</div>
+                <div class="counter-value" id="totalCount">8</div>
+            </div>
+        </div>
+
+        <div class="message" id="notEnoughMessage">
+            ALL GAMES PLAYED!<br>
+            <span style="font-size: 8px; color: #888; margin-top: 10px; display: block;">RESET TO PLAY AGAIN</span>
+        </div>
+
+        <div class="last-game-section" id="lastGameSection">
+            <div class="coin-title">LAST GAME!</div>
+            <div class="coin-subtitle">NO CHOICE NEEDED</div>
+            <div class="last-game-card" id="lastGameCard"></div>
+            <button class="coin-play-btn" id="lastGameBtn">PLAY THIS GAME!</button>
+        </div>
+
+        <div class="coin-flip-section" id="coinFlipSection">
+            <div class="coin-title">FINAL TWO!</div>
+            <div class="coin-subtitle">FLIP THE COIN</div>
+            <div class="coin-games">
+                <div class="coin-game" id="coinGame1"></div>
+                <div class="coin-vs">VS</div>
+                <div class="coin-game" id="coinGame2"></div>
+            </div>
+            <div class="coin-container">
+                <div class="coin" id="coin">
+                    <div class="coin-face coin-heads">1</div>
+                    <div class="coin-face coin-tails">2</div>
+                </div>
+            </div>
+            <button class="flip-btn" id="flipBtn">FLIP!</button>
+            <div class="coin-result" id="coinResult"></div>
+        </div>
+
+        <div class="slot-machine" id="slotMachine">
+            <div class="wheel-container">
+                <div class="wheel-label">OPTION 1</div>
+                <div class="wheel" id="wheel1">
+                    <div class="wheel-highlight"></div>
+                    <div class="wheel-inner" id="wheelInner1"></div>
+                </div>
+            </div>
+            <div class="wheel-container">
+                <div class="wheel-label">OPTION 2</div>
+                <div class="wheel" id="wheel2">
+                    <div class="wheel-highlight"></div>
+                    <div class="wheel-inner" id="wheelInner2"></div>
+                </div>
+            </div>
+            <div class="wheel-container">
+                <div class="wheel-label">OPTION 3</div>
+                <div class="wheel" id="wheel3">
+                    <div class="wheel-highlight"></div>
+                    <div class="wheel-inner" id="wheelInner3"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-display" id="resultDisplay">
+            <div class="result-title">ELIMINATE TWO - ONE REMAINS!</div>
+            <div class="result-cards" id="resultCards"></div>
+        </div>
+
+        <div class="controls">
+            <button class="spin-btn" id="spinBtn">SPIN!</button>
+            <div class="secondary-controls">
+                <button class="play-btn" id="playBtn">PLAY THIS GAME!</button>
+            </div>
+            <button class="reset-btn" id="resetBtn">START OVER</button>
+        </div>
+
+        <div class="played-section">
+            <div class="played-title">ALREADY PLAYED</div>
+            <div class="played-games" id="playedGames">
+                <div class="no-played">NO GAMES PLAYED YET</div>
+            </div>
+            <button class="reset-link" id="resetLink">reset</button>
+        </div>
+    </div>
+
+    <script>
+        const ALL_GAMES = [
+            'LORCANA',
+            'LORCANA URSULA',
+            'CATAN RIVALS',
+            'SEVEN WONDERS DUEL',
+            'CODENAMES DUEL',
+            'PANDEMIC',
+            'HOUSE OF DANGER',
+            'MONOPOLY',
+            'LIFE',
+            'GUESS WHO',
+            'WIZARD OF OZ TRIVIA',
+            'CHESS',
+            'TOTAL RICKALL',
+            'OLD MAID',
+            'RUMMY',
+            'UNSTABLE UNICORNS',
+            'GOOSEBUMPS',
+            'POWER RANGERS',
+            'GO FISH',
+            'UNO',
+            'MONOPOLY DEAL',
+            'TRAVEL TRIVIA',
+            'NEVER HAVE I EVER',
+            'OZ FLUX',
+            'CAT LADY',
+            'MICROMACRO CRIME CITY'
+
+        ];
+
+        const STORAGE_KEY = 'gameNightPlayedGames';
+
+        let playedGames = [];
+        let availableGames = [];
+        let currentResults = [];
+        let eliminatedCount = 0;
+        let isSpinning = false;
+
+        let isFlipping = false;
+        let coinWinner = null;
+
+        // DOM Elements
+        const spinBtn = document.getElementById('spinBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const playBtn = document.getElementById('playBtn');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const resultCards = document.getElementById('resultCards');
+        const slotMachine = document.getElementById('slotMachine');
+        const notEnoughMessage = document.getElementById('notEnoughMessage');
+        const remainingCount = document.getElementById('remainingCount');
+        const totalCount = document.getElementById('totalCount');
+        const playedGamesEl = document.getElementById('playedGames');
+        const coinFlipSection = document.getElementById('coinFlipSection');
+        const coinGame1 = document.getElementById('coinGame1');
+        const coinGame2 = document.getElementById('coinGame2');
+        const coin = document.getElementById('coin');
+        const flipBtn = document.getElementById('flipBtn');
+        const coinResult = document.getElementById('coinResult');
+        const lastGameSection = document.getElementById('lastGameSection');
+        const lastGameCard = document.getElementById('lastGameCard');
+        const lastGameBtn = document.getElementById('lastGameBtn');
+        const resetLink = document.getElementById('resetLink');
+
+        // Load from localStorage
+        function loadPlayedGames() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                playedGames = JSON.parse(stored);
+            }
+            updateAvailableGames();
+        }
+
+        // Save to localStorage
+        function savePlayedGames() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(playedGames));
+        }
+
+        // Update available games list
+        function updateAvailableGames() {
+            availableGames = ALL_GAMES.filter(game => !playedGames.includes(game));
+            updateCounters();
+            updatePlayedGamesDisplay();
+            checkGameAvailability();
+        }
+
+        // Update counter displays
+        function updateCounters() {
+            remainingCount.textContent = availableGames.length;
+            totalCount.textContent = ALL_GAMES.length;
+        }
+
+        // Update played games display
+        function updatePlayedGamesDisplay() {
+            if (playedGames.length === 0) {
+                playedGamesEl.innerHTML = '<div class="no-played">NO GAMES PLAYED YET</div>';
+            } else {
+                playedGamesEl.innerHTML = playedGames
+                    .map(game => `<div class="played-game">${game}</div>`)
+                    .join('');
+            }
+        }
+
+        // Check if we have enough games
+        function checkGameAvailability() {
+            // Hide all special sections first
+            slotMachine.style.display = 'none';
+            coinFlipSection.classList.remove('visible');
+            lastGameSection.classList.remove('visible');
+            notEnoughMessage.classList.remove('visible');
+            spinBtn.style.display = 'none';
+            resetBtn.classList.remove('visible');
+
+            if (availableGames.length >= 3) {
+                // Normal wheel mode
+                slotMachine.style.display = 'flex';
+                spinBtn.style.display = 'block';
+                spinBtn.disabled = false;
+            } else if (availableGames.length === 2) {
+                // Coin flip mode
+                setupCoinFlip();
+                coinFlipSection.classList.add('visible');
+            } else if (availableGames.length === 1) {
+                // Last game mode
+                lastGameCard.textContent = availableGames[0];
+                lastGameSection.classList.add('visible');
+            } else {
+                // No games left - show prominent reset button
+                notEnoughMessage.classList.add('visible');
+                resetBtn.classList.add('visible');
+            }
+        }
+
+        // Play the last remaining game
+        function playLastGame() {
+            if (availableGames.length !== 1) return;
+
+            playedGames.push(availableGames[0]);
+            savePlayedGames();
+            updateAvailableGames();
+        }
+
+        // Setup coin flip with the 2 remaining games
+        function setupCoinFlip() {
+            coinGame1.textContent = availableGames[0];
+            coinGame2.textContent = availableGames[1];
+            coinGame1.classList.remove('winner', 'loser');
+            coinGame2.classList.remove('winner', 'loser');
+            coin.classList.remove('flipping', 'heads', 'tails');
+            coinResult.innerHTML = '';
+            flipBtn.disabled = false;
+            coinWinner = null;
+        }
+
+        // Flip the coin
+        async function flipCoin() {
+            if (isFlipping) return;
+
+            isFlipping = true;
+            flipBtn.disabled = true;
+            coinGame1.classList.remove('winner', 'loser');
+            coinGame2.classList.remove('winner', 'loser');
+            coinResult.innerHTML = '';
+            coinWinner = null;
+
+            // Start flipping animation
+            coin.classList.add('flipping');
+            coin.classList.remove('heads', 'tails');
+
+            // Flip for 2 seconds
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            // Stop flipping and show result
+            coin.classList.remove('flipping');
+
+            // Random result: 0 = heads (game 1), 1 = tails (game 2)
+            const result = Math.random() < 0.5 ? 0 : 1;
+
+            if (result === 0) {
+                coin.classList.add('heads');
+                coinGame1.classList.add('winner');
+                coinGame2.classList.add('loser');
+                coinWinner = availableGames[0];
+            } else {
+                coin.classList.add('tails');
+                coinGame2.classList.add('winner');
+                coinGame1.classList.add('loser');
+                coinWinner = availableGames[1];
+            }
+
+            coinResult.innerHTML = `WINNER: ${coinWinner}<br><button class="coin-play-btn" onclick="playCoinWinner()">PLAY THIS GAME!</button>`;
+
+            isFlipping = false;
+        }
+
+        // Mark the coin flip winner as played
+        function playCoinWinner() {
+            if (!coinWinner) return;
+
+            playedGames.push(coinWinner);
+            savePlayedGames();
+            updateAvailableGames();
+        }
+
+        // Initialize wheel display
+        function initWheels() {
+            [1, 2, 3].forEach(num => {
+                const wheelInner = document.getElementById(`wheelInner${num}`);
+                const items = [...availableGames, ...availableGames, ...availableGames];
+                wheelInner.innerHTML = items.map(game =>
+                    `<div class="wheel-item">${game}</div>`
+                ).join('');
+            });
+        }
+
+        // Spin the wheels
+        async function spin() {
+            if (isSpinning || availableGames.length < 3) return;
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.classList.add('spinning');
+            resultDisplay.classList.remove('visible');
+            playBtn.classList.remove('visible');
+            eliminatedCount = 0;
+
+            // Select 3 unique random games
+            const shuffled = [...availableGames].sort(() => Math.random() - 0.5);
+            currentResults = shuffled.slice(0, 3);
+
+            // Animate each wheel
+            const spinPromises = [1, 2, 3].map((num, index) =>
+                spinWheel(num, currentResults[index], 2000 + index * 500)
+            );
+
+            await Promise.all(spinPromises);
+
+            // Show results
+            showResults();
+
+            isSpinning = false;
+            // Hide spin button until a game is played - no take-backs!
+            spinBtn.classList.remove('spinning');
+            spinBtn.style.display = 'none';
+        }
+
+        // Animate a single wheel
+        function spinWheel(wheelNum, targetGame, duration) {
+            return new Promise(resolve => {
+                const wheelInner = document.getElementById(`wheelInner${wheelNum}`);
+                const itemHeight = 40;
+
+                // Build the wheel: padding before, target in middle, padding after
+                const paddingBefore = [...availableGames, ...availableGames, ...availableGames];
+                const paddingAfter = [...availableGames, ...availableGames];
+                const allItems = [...paddingBefore, targetGame, ...paddingAfter];
+                const targetIndex = paddingBefore.length;
+
+                wheelInner.innerHTML = allItems.map(game =>
+                    `<div class="wheel-item">${game}</div>`
+                ).join('');
+
+                // Calculate the offset needed to center the target item
+                // wheel-inner is already centered via CSS, so translateY=0 shows middle of list
+                // To center item at index i: translateY = itemHeight * ((N-1)/2 - i)
+                const totalItems = allItems.length;
+                const finalOffset = itemHeight * ((totalItems - 1) / 2 - targetIndex);
+
+                // Start position: above the final position by several full rotations
+                const spinDistance = availableGames.length * itemHeight * (3 + wheelNum);
+                const startOffset = finalOffset + spinDistance;
+
+                let startTime = null;
+
+                function easeOutCubic(t) {
+                    return 1 - Math.pow(1 - t, 3);
+                }
+
+                function animate(timestamp) {
+                    if (!startTime) startTime = timestamp;
+                    const elapsed = timestamp - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const easedProgress = easeOutCubic(progress);
+
+                    // Animate from startOffset down to finalOffset
+                    const currentOffset = startOffset - (easedProgress * spinDistance);
+                    wheelInner.style.transform = `translate(-50%, -50%) translateY(${currentOffset}px)`;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        // Ensure we land exactly on final position
+                        wheelInner.style.transform = `translate(-50%, -50%) translateY(${finalOffset}px)`;
+                        resolve();
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            });
+        }
+
+        // Show result cards
+        function showResults() {
+            resultCards.innerHTML = currentResults.map((game, index) => `
+                <div class="result-card" data-index="${index}" id="card${index}">
+                    <div class="result-card-title">${game}</div>
+                    <button class="eliminate-btn" onclick="eliminateGame(${index})">ELIMINATE</button>
+                </div>
+            `).join('');
+            resultDisplay.classList.add('visible');
+        }
+
+        // Eliminate a game from current selection
+        function eliminateGame(index) {
+            const card = document.getElementById(`card${index}`);
+            if (card.classList.contains('eliminated') || card.classList.contains('winner')) return;
+
+            card.classList.add('eliminated');
+            card.querySelector('.eliminate-btn').disabled = true;
+            eliminatedCount++;
+
+            // Check if we have a winner
+            if (eliminatedCount === 2) {
+                // Find the remaining card
+                for (let i = 0; i < 3; i++) {
+                    const c = document.getElementById(`card${i}`);
+                    if (!c.classList.contains('eliminated')) {
+                        c.classList.add('winner');
+                        c.querySelector('.eliminate-btn').style.display = 'none';
+                        const winnerLabel = document.createElement('div');
+                        winnerLabel.className = 'winner-label';
+                        winnerLabel.textContent = 'WINNER!';
+                        c.appendChild(winnerLabel);
+                        playBtn.classList.add('visible');
+                    }
+                }
+            }
+        }
+
+        // Mark the winning game as played
+        function playGame() {
+            // Find the winner
+            for (let i = 0; i < 3; i++) {
+                const card = document.getElementById(`card${i}`);
+                if (card && card.classList.contains('winner')) {
+                    const gameName = currentResults[i];
+                    playedGames.push(gameName);
+                    savePlayedGames();
+                    updateAvailableGames();
+
+                    // Reset display
+                    resultDisplay.classList.remove('visible');
+                    playBtn.classList.remove('visible');
+                    initWheels();
+                    break;
+                }
+            }
+        }
+
+        // Reset all games
+        function resetGames() {
+            if (confirm('Reset all games? This will clear the played games list.')) {
+                playedGames = [];
+                savePlayedGames();
+                updateAvailableGames();
+                resultDisplay.classList.remove('visible');
+                playBtn.classList.remove('visible');
+                initWheels();
+            }
+        }
+
+        // Event listeners
+        spinBtn.addEventListener('click', spin);
+        resetBtn.addEventListener('click', resetGames);
+        resetLink.addEventListener('click', resetGames);
+        playBtn.addEventListener('click', playGame);
+        flipBtn.addEventListener('click', flipCoin);
+        lastGameBtn.addEventListener('click', playLastGame);
+
+        // Initialize
+        loadPlayedGames();
+        initWheels();
+    </script>
+</body>
+</html>
